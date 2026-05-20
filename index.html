@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Image Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+  display: flex;
+}
+
+/* Left Sidebar */
+.sidebar {
+  width: 240px;
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(255,255,255,0.1);
+  padding: 30px 20px;
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+  z-index: 100;
+}
+
+.sidebar h2 {
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, #00ffff, #ff00ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 40px;
+}
+
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nav-btn {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+  font-size: 15px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  background: linear-gradient(135deg, rgba(0,255,255,0.2), rgba(255,0,255,0.2));
+  color: #fff;
+  transform: translateX(5px);
+  box-shadow: 0 5px 15px rgba(0,255,255,0.2);
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, #00ffff, #ff00ff);
+}
+
+/* Main Content */
+.main-content {
+  margin-left: 240px;
+  width: calc(100% - 240px);
+  padding: 40px;
+}
+
+/* Masonry Gallery - No gaps issue */
+.gallery {
+  columns: 4;
+  column-gap: 20px;
+}
+
+.gallery-item {
+  break-inside: avoid;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  opacity: 1;
+}
+
+.gallery-item.hide {
+  display: none;
+}
+
+/* Gradient Border Glow */
+.gallery-item::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(135deg, #ff00ff, #00ffff, #ffcc00);
+  border-radius: 20px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  filter: blur(12px);
+}
+
+.gallery-item:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+
+.gallery-item:hover::before {
+  opacity: 1;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.6s ease, filter 0.6s ease;
+}
+
+.gallery-item:hover img {
+  transform: scale(1.08);
+  filter: brightness(1.2) saturate(1.3);
+}
+
+/* Category Tag */
+.category-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(0,0,0,0.7);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  backdrop-filter: blur(10px);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Lightbox */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(15px);
+  z-index: 1000;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lightbox-img {
+  max-width: 85%;
+  max-height: 85%;
+  border-radius: 20px;
+  box-shadow: 0 0 50px rgba(0,255,255,0.4);
+  border: 2px solid rgba(255,255,255,0.2);
+  animation: zoomIn 0.5s ease;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.close {
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  font-size: 45px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 1001;
+}
+
+.close:hover {
+  color: #ff4c4c;
+  transform: rotate(90deg) scale(1.2);
+}
+
+.prev,.next {
+  position: absolute;
+  top: 50%;
+  font-size: 40px;
+  color: white;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.prev:hover,.next:hover {
+  background: linear-gradient(135deg, #00ffff, #ff00ff);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.prev { left: 40px; }
+.next { right: 40px; }
+
+.counter {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.6);
+  padding: 10px 25px;
+  border-radius: 30px;
+  backdrop-filter: blur(10px);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+ .gallery { columns: 3; }
+}
+
+@media (max-width: 900px) {
+ .gallery { columns: 2; }
+ .sidebar {
+    width: 70px;
+    padding: 20px 10px;
+  }
+ .sidebar h2 { font-size: 1.2rem; }
+ .nav-btn span { display: none; }
+ .main-content {
+    margin-left: 70px;
+    width: calc(100% - 70px);
+    padding: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+ .gallery { columns: 1; }
+ .prev { left: 15px; }
+ .next { right: 15px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Left Sidebar Navigation -->
+<div class="sidebar">
+  <h2>Gallery</h2>
+  <div class="nav-links">
+    <button class="nav-btn active" data-filter="all"> <span>All Photos</span></button>
+    <button class="nav-btn" data-filter="nature"> <span>Nature</span></button>
+    <button class="nav-btn" data-filter="city"> <span>City</span></button>
+    <button class="nav-btn" data-filter="abstract"> <span>Abstract</span></button>
+    <button class="nav-btn" data-filter="people"> <span>People</span></button>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="gallery">
+    <div class="gallery-item" data-category="nature">
+      <span class="category-tag">Nature</span>
+      <img src="https://picsum.photos/400/600?random=1" alt="Image 1">
+    </div>
+    <div class="gallery-item" data-category="city">
+      <span class="category-tag">City</span>
+      <img src="https://picsum.photos/400/500?random=2" alt="Image 2">
+    </div>
+    <div class="gallery-item" data-category="abstract">
+      <span class="category-tag">Abstract</span>
+      <img src="https://picsum.photos/400/700?random=3" alt="Image 3">
+    </div>
+    <div class="gallery-item" data-category="people">
+      <span class="category-tag">People</span>
+      <img src="https://picsum.photos/400/550?random=4" alt="Image 4">
+    </div>
+    <div class="gallery-item" data-category="nature">
+      <span class="category-tag">Nature</span>
+      <img src="https://picsum.photos/400/650?random=5" alt="Image 5">
+    </div>
+    <div class="gallery-item" data-category="city">
+      <span class="category-tag">City</span>
+      <img src="https://picsum.photos/400/480?random=6" alt="Image 6">
+    </div>
+    <div class="gallery-item" data-category="abstract">
+      <span class="category-tag">Abstract</span>
+      <img src="https://picsum.photos/400/600?random=7" alt="Image 7">
+    </div>
+    <div class="gallery-item" data-category="people">
+      <span class="category-tag">People</span>
+      <img src="https://picsum.photos/400/520?random=8" alt="Image 8">
+    </div>
+    <div class="gallery-item" data-category="nature">
+      <span class="category-tag">Nature</span>
+      <img src="https://picsum.photos/400/580?random=9" alt="Image 9">
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox">
+  <span class="close">&times;</span>
+  <img class="lightbox-img" src="" alt="Preview">
+  <button class="prev">&#10094;</button>
+  <button class="next">&#10095;</button>
+  <div class="counter"></div>
+</div>
+
+<script>
+const galleryItems = document.querySelectorAll(".gallery-item");
+const navBtns = document.querySelectorAll(".nav-btn");
+const lightbox = document.querySelector(".lightbox");
+const lightboxImg = document.querySelector(".lightbox-img");
+const closeBtn = document.querySelector(".close");
+const nextBtn = document.querySelector(".next");
+const prevBtn = document.querySelector(".prev");
+const counter = document.querySelector(".counter");
+
+let currentIndex = 0;
+let visibleItems = Array.from(galleryItems);
+
+// Filter Function
+navBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    navBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    const filter = btn.dataset.filter;
+    visibleItems = [];
+
+    galleryItems.forEach(item => {
+      if(filter === "all" || item.dataset.category === filter) {
+        item.classList.remove("hide");
+        visibleItems.push(item);
+      } else {
+        item.classList.add("hide");
+      }
+    });
+  });
+});
+
+// Open Lightbox
+galleryItems.forEach((item, index) => {
+  item.addEventListener("click", () => {
+    currentIndex = visibleItems.indexOf(item);
+    openLightbox();
+  });
+});
+
+function openLightbox() {
+  lightbox.style.display = "flex";
+  lightboxImg.src = visibleItems[currentIndex].querySelector("img").src;
+  updateCounter();
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  lightbox.style.display = "none";
+  document.body.style.overflow = "auto";
+}
+
+function showNext() {
+  currentIndex = (currentIndex + 1) % visibleItems.length;
+  lightboxImg.src = visibleItems[currentIndex].querySelector("img").src;
+  updateCounter();
+}
+
+function showPrev() {
+  currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length;
+  lightboxImg.src = visibleItems[currentIndex].querySelector("img").src;
+  updateCounter();
+}
+
+function updateCounter() {
+  counter.textContent = `${currentIndex + 1} / ${visibleItems.length}`;
+}
+
+closeBtn.addEventListener("click", closeLightbox);
+nextBtn.addEventListener("click", showNext);
+prevBtn.addEventListener("click", showPrev);
+
+// Keyboard & Click outside
+document.addEventListener("keydown", e => {
+  if(lightbox.style.display === "flex") {
+    if(e.key === "ArrowRight") showNext();
+    if(e.key === "ArrowLeft") showPrev();
+    if(e.key === "Escape") closeLightbox();
+  }
+});
+
+lightbox.addEventListener("click", e => {
+  if(e.target === lightbox) closeLightbox();
+});
+
+// Touch swipe
+let touchStartX = 0;
+lightbox.addEventListener("touchstart", e => touchStartX = e.changedTouches[0].screenX);
+lightbox.addEventListener("touchend", e => {
+  const touchEndX = e.changedTouches[0].screenX;
+  if(touchEndX < touchStartX - 50) showNext();
+  if(touchEndX > touchStartX + 50) showPrev();
+});
+</script>
+
+</body>
+</html>
